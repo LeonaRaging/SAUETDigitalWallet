@@ -24,6 +24,7 @@ import sa.uet.digitalwallet_system.adapter.in.web.controller.LinkedBankControlle
 import sa.uet.digitalwallet_system.adapter.in.web.handler.GlobalExceptionHandler;
 import sa.uet.digitalwallet_system.adapter.out.security.JwtTokenGenerator;
 import sa.uet.digitalwallet_system.application.port.in.GetWalletUseCase;
+import sa.uet.digitalwallet_system.application.port.out.LinkedBankQueryPort;
 import sa.uet.digitalwallet_system.application.port.out.LoadLinkedBankPort;
 import sa.uet.digitalwallet_system.application.port.out.SaveLinkedBankPort;
 import sa.uet.digitalwallet_system.application.service.LinkedBankService;
@@ -81,6 +82,9 @@ class LinkBankEndpointTest {
 
     @MockitoBean
     private LoadLinkedBankPort loadLinkedBankPort;
+
+    @MockitoBean
+    private LinkedBankQueryPort linkedBankQueryPort;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private String validToken;

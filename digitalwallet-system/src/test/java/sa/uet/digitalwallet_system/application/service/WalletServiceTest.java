@@ -5,7 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import sa.uet.digitalwallet_system.application.port.out.LoadWalletPort;
+import sa.uet.digitalwallet_system.application.port.out.WalletQueryPort;
 import sa.uet.digitalwallet_system.domain.exception.WalletNotFoundException;
 import sa.uet.digitalwallet_system.domain.model.Wallet;
 
@@ -19,7 +19,7 @@ import static org.mockito.Mockito.when;
 class WalletServiceTest {
 
     @Mock
-    private LoadWalletPort loadWalletPort;
+    private WalletQueryPort walletQueryPort;
 
     @InjectMocks
     private WalletService walletService;
@@ -38,7 +38,7 @@ class WalletServiceTest {
                 .updatedAt(now)
                 .build();
 
-        when(loadWalletPort.loadByUserId(1L)).thenReturn(Optional.of(wallet));
+        when(walletQueryPort.findByUserId(1L)).thenReturn(Optional.of(wallet));
 
         Wallet result = walletService.getWallet(1L);
 
@@ -50,7 +50,7 @@ class WalletServiceTest {
 
     @Test
     void getWallet_NotFound_ThrowsException() {
-        when(loadWalletPort.loadByUserId(999L)).thenReturn(Optional.empty());
+        when(walletQueryPort.findByUserId(999L)).thenReturn(Optional.empty());
 
         assertThrows(WalletNotFoundException.class, () -> walletService.getWallet(999L));
     }

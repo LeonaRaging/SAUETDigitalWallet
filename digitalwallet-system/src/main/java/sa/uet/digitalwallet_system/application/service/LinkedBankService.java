@@ -17,6 +17,7 @@ public class LinkedBankService implements LinkBankUseCase, GetLinkedBanksUseCase
 
     private final SaveLinkedBankPort saveLinkedBankPort;
     private final LoadLinkedBankPort loadLinkedBankPort;
+    private final LinkedBankQueryPort linkedBankQueryPort;
 
     @Override
     @Transactional
@@ -37,9 +38,8 @@ public class LinkedBankService implements LinkBankUseCase, GetLinkedBanksUseCase
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<LinkedBankAccount> getLinkedBanks(Long walletId) {
-        return loadLinkedBankPort.loadActiveByWalletId(walletId);
+        return linkedBankQueryPort.findActiveByWalletId(walletId);
     }
 
     @Override
