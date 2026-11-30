@@ -9,6 +9,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 import sa.uet.digitalwallet_system.adapter.in.security.JwtAuthenticationFilter;
 import sa.uet.digitalwallet_system.adapter.in.security.SecurityConfig;
 import sa.uet.digitalwallet_system.adapter.in.web.controller.TransactionController;
@@ -27,6 +29,8 @@ import sa.uet.digitalwallet_system.domain.model.*;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -55,7 +59,7 @@ class GetTransactionsEndpointTest {
         stubWallet(99, 10);
         TransactionJpaEntity first = new TransactionJpaEntity(); first.setId(101L);
         TransactionJpaEntity second = new TransactionJpaEntity(); second.setId(100L);
-        when(repository.findByWalletId(10L)).thenReturn(List.of(first, second));
+        when(repository.findByWalletId(eq(10L), any(Pageable.class))).thenReturn(List.of(first, second));
         when(mapper.toDomain(first)).thenReturn(Transaction.builder().id(101L).type("TOPUP")
                 .targetWalletId(10L).amount(250L).referenceCode("ref-101")
                 .createdAt(LocalDateTime.of(2026, 10, 28, 12, 0)).build());
@@ -70,24 +74,42 @@ class GetTransactionsEndpointTest {
                 .andExpect(jsonPath("$.data[0].type").value("TOPUP"))
                 .andExpect(jsonPath("$.data[1].id").value(100))
                 .andExpect(jsonPath("$.data[1].type").value("TRANSFER"));
-        verify(repository).findByWalletId(10L);
+        verify(repository).findByWalletId(eq(10L), any(Pageable.class));
         verify(repository, never()).save(any());
     }
 
     @Test void emptyHistoryReturnsEmptyArray() throws Exception {
         stubWallet(99, 10);
-        when(repository.findByWalletId(10L)).thenReturn(List.of());
+        when(repository.findByWalletId(eq(10L), any(Pageable.class))).thenReturn(List.of());
         request(token(99)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray())
                 .andExpect(jsonPath("$.data.length()").value(0));
     }
 
+    @Test void paginationParamsArePassedToRepository() throws Exception {
+        stubWallet(99, 10);
+        when(repository.findByWalletId(eq(10L), any(Pageable.class))).thenReturn(List.of());
+        mvc.perform(get(PATH).header("Authorization", "Bearer " + token(99))
+                        .param("page", "2").param("size", "5"))
+                .andExpect(status().isOk());
+        verify(repository).findByWalletId(10L, PageRequest.of(2, 5));
+    }
+
+    @Test void oversizedPageSizeIsClampedTo100() throws Exception {
+        stubWallet(99, 10);
+        when(repository.findByWalletId(eq(10L), any(Pageable.class))).thenReturn(List.of());
+        mvc.perform(get(PATH).header("Authorization", "Bearer " + token(99))
+                        .param("size", "1000"))
+                .andExpect(status().isOk());
+        verify(repository).findByWalletId(10L, PageRequest.of(0, 100));
+    }
+
     @Test void secondUserQueriesOnlyOwnWallet() throws Exception {
         stubWallet(100, 20);
-        when(repository.findByWalletId(20L)).thenReturn(List.of());
+        when(repository.findByWalletId(eq(20L), any(Pageable.class))).thenReturn(List.of());
         request(token(100)).andExpect(status().isOk());
-        verify(repository).findByWalletId(20L);
-        verify(repository, never()).findByWalletId(10L);
+        verify(repository).findByWalletId(eq(20L), any(Pageable.class));
+        verify(repository, never()).findByWalletId(eq(10L), any(Pageable.class));
     }
 
     @Test void missingTokenReturns401WithoutQuery() throws Exception {
@@ -108,7 +130,7 @@ class GetTransactionsEndpointTest {
 
     @Test void repositoryFailureReturns500() throws Exception {
         stubWallet(99, 10);
-        when(repository.findByWalletId(10L)).thenThrow(new IllegalStateException("Storage unavailable"));
+        when(repository.findByWalletId(eq(10L), any(Pageable.class))).thenThrow(new IllegalStateException("Storage unavailable"));
         request(token(99)).andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.status").value(500));
     }

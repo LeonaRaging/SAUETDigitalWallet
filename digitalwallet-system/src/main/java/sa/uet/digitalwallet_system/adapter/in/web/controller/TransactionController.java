@@ -121,7 +121,15 @@ public class TransactionController {
     }
 
     @GetMapping
-    @Operation(summary = "Get transaction history", description = "Retrieves all inbound and outbound transactions for the current user's wallet")
+    @Operation(
+        summary = "Get transaction history",
+        description = """
+                Retrieves all inbound and outbound transactions for the current user's wallet.
+                Supports pagination using query parameters:
+                - page: Page number (default: 0)
+                - size: Number of records per page (default: 20)
+                """
+        )
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Transaction history retrieved"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not authenticated",
@@ -130,9 +138,13 @@ public class TransactionController {
                     content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     })
     public ResponseEntity<ApiResponse<List<TransactionResponse>>> getTransactions(
-            @AuthenticationPrincipal Long userId) {
+            @AuthenticationPrincipal Long userId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
         Wallet wallet = getWalletUseCase.getWallet(userId);
-        List<TransactionResponse> history = getTransactionsUseCase.getTransactions(wallet.getId())
+        List<TransactionResponse> history = getTransactionsUseCase.getTransactions(wallet.getId(), safePage, safeSize)
                 .stream()
                 .map(TransactionResponse::fromDomain)
                 .collect(Collectors.toList());

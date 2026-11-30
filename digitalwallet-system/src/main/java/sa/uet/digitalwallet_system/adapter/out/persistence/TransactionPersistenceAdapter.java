@@ -2,6 +2,7 @@ package sa.uet.digitalwallet_system.adapter.out.persistence;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import org.springframework.data.domain.PageRequest;
 import sa.uet.digitalwallet_system.adapter.out.persistence.entity.TransactionJpaEntity;
 import sa.uet.digitalwallet_system.adapter.out.persistence.mapper.TransactionEntityMapper;
 import sa.uet.digitalwallet_system.adapter.out.persistence.repository.TransactionRepository;
@@ -28,8 +29,8 @@ public class TransactionPersistenceAdapter implements SaveTransactionPort, LoadT
     }
 
     @Override
-    public List<Transaction> loadByWalletId(Long walletId) {
-        return transactionRepository.findByWalletId(walletId)
+    public List<Transaction> loadByWalletId(Long walletId, int page, int size) {
+        return transactionRepository.findByWalletId(walletId, PageRequest.of(page, size))
                 .stream()
                 .map(transactionEntityMapper::toDomain)
                 .collect(Collectors.toList());
