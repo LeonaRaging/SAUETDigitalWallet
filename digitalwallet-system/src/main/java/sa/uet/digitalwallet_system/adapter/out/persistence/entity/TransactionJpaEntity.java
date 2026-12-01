@@ -7,7 +7,13 @@ import lombok.experimental.FieldDefaults;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "transactions")
+@Table(name = "transactions", indexes = {
+        // Lịch sử giao dịch: WHERE source_wallet_id = ? OR target_wallet_id = ? ORDER BY created_at DESC.
+        // Tên index trùng với digitalwallet_p1.sql để Hibernate (ddl-auto=update) không tạo bản trùng.
+        // Không dùng DESC: MySQL 8.4 không áp dụng index_merge cho index có cột DESC, nên câu OR sẽ quét cả bảng.
+        @Index(name = "idx_tx_source_created", columnList = "source_wallet_id, created_at"),
+        @Index(name = "idx_tx_target_created", columnList = "target_wallet_id, created_at")
+})
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

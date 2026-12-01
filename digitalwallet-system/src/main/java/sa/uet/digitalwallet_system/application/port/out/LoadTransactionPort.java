@@ -6,6 +6,6 @@ import java.util.List;
 import java.util.Optional;
 
 public interface LoadTransactionPort {
-    List<Transaction> loadByWalletId(Long walletId);
+    List<Transaction> loadByWalletId(Long walletId, int page, int size);
     Optional<Transaction> loadByReferenceCode(String code);
 }

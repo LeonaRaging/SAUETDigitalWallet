@@ -7,6 +7,7 @@ import sa.uet.digitalwallet_system.adapter.out.persistence.mapper.LinkedBankAcco
 import sa.uet.digitalwallet_system.adapter.out.persistence.repository.LinkedBankAccountRepository;
 import sa.uet.digitalwallet_system.application.port.out.LoadLinkedBankPort;
 import sa.uet.digitalwallet_system.application.port.out.SaveLinkedBankPort;
+import sa.uet.digitalwallet_system.adapter.out.cache.ReadCacheEvictor;
 import sa.uet.digitalwallet_system.domain.model.LinkedBankAccount;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class LinkedBankPersistenceAdapter implements LoadLinkedBankPort, SaveLin
 
     private final LinkedBankAccountRepository linkedBankAccountRepository;
     private final LinkedBankAccountMapper linkedBankAccountMapper;
+    private final ReadCacheEvictor evictor;
 
     @Override
     public List<LinkedBankAccount> loadActiveByWalletId(Long walletId) {
@@ -44,6 +46,7 @@ public class LinkedBankPersistenceAdapter implements LoadLinkedBankPort, SaveLin
     public LinkedBankAccount save(LinkedBankAccount linkedBankAccount) {
         LinkedBankAccountJpaEntity entity = linkedBankAccountMapper.toEntity(linkedBankAccount);
         LinkedBankAccountJpaEntity saved = linkedBankAccountRepository.save(entity);
+        evictor.evictBanks(linkedBankAccount.getWalletId());
         return linkedBankAccountMapper.toDomain(saved);
     }
 }

@@ -23,6 +23,8 @@ import sa.uet.digitalwallet_system.adapter.out.persistence.mapper.LinkedBankAcco
 import sa.uet.digitalwallet_system.adapter.out.persistence.repository.LinkedBankAccountRepository;
 import sa.uet.digitalwallet_system.adapter.out.security.JwtTokenGenerator;
 import sa.uet.digitalwallet_system.application.port.in.GetWalletUseCase;
+import sa.uet.digitalwallet_system.application.port.out.LinkedBankQueryPort;
+import sa.uet.digitalwallet_system.adapter.out.cache.ReadCacheEvictor;
 import sa.uet.digitalwallet_system.application.service.LinkedBankService;
 import sa.uet.digitalwallet_system.domain.exception.WalletNotFoundException;
 import sa.uet.digitalwallet_system.domain.model.LinkedBankAccount;
@@ -63,6 +65,9 @@ class GetLinkedBanksEndpointTest {
     @Autowired
     private JwtTokenGenerator tokenGenerator;
 
+    @Autowired
+    private LinkedBankPersistenceAdapter persistenceAdapter;
+
     @MockitoBean
     private GetWalletUseCase getWalletUseCase;
 
@@ -72,10 +77,18 @@ class GetLinkedBanksEndpointTest {
     @MockitoBean
     private LinkedBankAccountMapper mapper;
 
+    @MockitoBean
+    private LinkedBankQueryPort linkedBankQueryPort;
+
+    @MockitoBean
+    private ReadCacheEvictor evictor;
+
     private MockMvc mockMvc;
 
     @BeforeEach
     void createMvc() {
+        when(linkedBankQueryPort.findActiveByWalletId(any()))
+                .thenAnswer(inv -> persistenceAdapter.loadActiveByWalletId(inv.getArgument(0)));
         // Run the JWT filter inside the real SecurityFilterChain exactly once.
         mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
     }

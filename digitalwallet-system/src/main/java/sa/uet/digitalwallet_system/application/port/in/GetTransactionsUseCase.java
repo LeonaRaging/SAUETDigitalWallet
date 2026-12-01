@@ -5,5 +5,5 @@ import sa.uet.digitalwallet_system.domain.model.Transaction;
 import java.util.List;
 
 public interface GetTransactionsUseCase {
-    List<Transaction> getTransactions(Long walletId);
+    List<Transaction> getTransactions(Long walletId, int page, int size);
 }

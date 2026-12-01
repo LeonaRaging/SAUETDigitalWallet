@@ -199,7 +199,7 @@ public class TransactionService implements TopupUseCase, WithdrawUseCase, Transf
 
     @Override
     @Transactional(readOnly = true)
-    public List<Transaction> getTransactions(Long walletId) {
-        return loadTransactionPort.loadByWalletId(walletId);
+    public List<Transaction> getTransactions(Long walletId, int page, int size) {
+        return loadTransactionPort.loadByWalletId(walletId, page, size);
     }
 }
