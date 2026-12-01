@@ -1,0 +1,31 @@
+time="2026-12-01T10:08:44Z" level=warning msg="Insufficient VUs, reached 1200 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=load
+time="2026-12-01T10:08:53Z" level=warning msg="Request Failed" error="Post \"http://localhost:8080/api/v1/transactions/transfer\": request timeout"
+time="2026-12-01T10:09:04Z" level=warning msg="Request Failed" error="Post \"http://localhost:8080/api/v1/transactions/withdraw\": request timeout"
+time="2026-12-01T10:09:06Z" level=warning msg="Request Failed" error="Post \"http://localhost:8080/api/v1/transactions/transfer\": request timeout"
+time="2026-12-01T10:09:06Z" level=warning msg="Request Failed" error="Get \"http://localhost:8080/api/v1/wallets/me\": request timeout"
+time="2026-12-01T10:09:07Z" level=warning msg="Request Failed" error="Get \"http://localhost:8080/api/v1/linked-banks\": request timeout"
+time="2026-12-01T10:09:10Z" level=warning msg="Request Failed" error="Get \"http://localhost:8080/api/v1/transactions\": request timeout"
+time="2026-12-01T10:09:11Z" level=warning msg="Request Failed" error="Post \"http://localhost:8080/api/v1/transactions/transfer\": request timeout"
+
+     data_received..................: 25 MB 139 kB/s
+     data_sent......................: 11 MB 62 kB/s
+     dropped_iterations.............: 23016 127.928998/s
+     http_req_blocked...............: avg=40.95µs med=9.37µs  p(95)=159.88µs p(99)=558.83µs max=20.29ms
+     http_req_connecting............: avg=14.85µs med=0s      p(95)=0s       p(99)=307.86µs max=5.94ms 
+     http_req_duration..............: avg=5.39s   med=5.76s   p(95)=7.52s    p(99)=8.42s    max=10s    
+       { expected_response:true }...: avg=5.38s   med=5.76s   p(95)=7.51s    p(99)=8.41s    max=9.91s  
+     ✗ { scenario:load }............: avg=5.67s   med=5.86s   p(95)=7.56s    p(99)=8.45s    max=10s    
+     http_req_failed................: 0.02% 7 out of 26484
+     ✓ { scenario:load }............: 0.02% 7 out of 24984
+     http_req_receiving.............: avg=1.12ms  med=310.5µs p(95)=4.78ms   p(99)=7.58ms   max=102ms  
+     http_req_sending...............: avg=53.06µs med=42.25µs p(95)=95.69µs  p(99)=199.77µs max=23.02ms
+     http_req_tls_handshaking.......: avg=0s      med=0s      p(95)=0s       p(99)=0s       max=0s     
+     http_req_waiting...............: avg=5.38s   med=5.76s   p(95)=7.52s    p(99)=8.42s    max=10s    
+     http_reqs......................: 26484 147.205056/s
+     iteration_duration.............: avg=5.67s   med=5.86s   p(95)=7.56s    p(99)=8.45s    max=10s    
+     iterations.....................: 24984 138.867661/s
+     rejected_400...................: 32    0.177864/s
+     vus............................: 223   min=0          max=1200
+     vus_max........................: 1200  min=50         max=1200
+
+time="2026-12-01T10:10:40Z" level=error msg="thresholds on metrics 'http_req_duration{scenario:load}' have been crossed"
