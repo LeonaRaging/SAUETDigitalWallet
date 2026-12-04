@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
 import sa.uet.digitalwallet_system.adapter.in.security.JwtAuthenticationFilter;
 import sa.uet.digitalwallet_system.adapter.in.security.SecurityConfig;
+import sa.uet.digitalwallet_system.adapter.in.web.ratelimit.UserRateLimiter;
 import sa.uet.digitalwallet_system.adapter.in.web.controller.TransactionController;
 import sa.uet.digitalwallet_system.adapter.in.web.handler.GlobalExceptionHandler;
 import sa.uet.digitalwallet_system.adapter.out.persistence.TransactionPersistenceAdapter;
@@ -37,9 +38,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(controllers = TransactionController.class, properties = {
-        "app.jwt.secret=get-transactions-test-signing-key-2026", "app.jwt.expiration-ms=86400000"
+        "app.jwt.secret=get-transactions-test-signing-key-2026", "app.jwt.expiration-ms=86400000",
+        "app.ratelimit.enabled=false"   // many requests from one user per second here
 })
-@Import({SecurityConfig.class, JwtAuthenticationFilter.class, JwtTokenGenerator.class,
+@Import({SecurityConfig.class, JwtAuthenticationFilter.class, UserRateLimiter.class, JwtTokenGenerator.class,
         TransactionService.class, TransactionPersistenceAdapter.class, GlobalExceptionHandler.class})
 class GetTransactionsEndpointTest {
     private static final String PATH = "/api/v1/transactions";
