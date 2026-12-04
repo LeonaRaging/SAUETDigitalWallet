@@ -24,6 +24,7 @@ public class TransactionService implements TopupUseCase, WithdrawUseCase, Transf
     private final LoadLinkedBankPort loadLinkedBankPort;
     private final SaveTransactionPort saveTransactionPort;
     private final LoadTransactionPort loadTransactionPort;
+    private final BankGatewayPort bankGatewayPort;
 
     private Optional<Transaction> findPrevious(String key, String type, Long sourceWalletId,
                                                Long targetWalletId, Long linkedBankId, Long amount) {
@@ -71,6 +72,8 @@ public class TransactionService implements TopupUseCase, WithdrawUseCase, Transf
         if (!"ACTIVE".equals(bank.getStatus())) {
             throw new WalletNotActiveException(wallet.getWalletNumber());
         }
+
+        bankGatewayPort.charge(command.getLinkedBankAccountId(), command.getAmount(), key);
 
         if (!saveWalletPort.credit(wallet.getId(), command.getAmount())) {
             throw new WalletNotActiveException(wallet.getWalletNumber());
@@ -125,6 +128,8 @@ public class TransactionService implements TopupUseCase, WithdrawUseCase, Transf
         if (!saveWalletPort.debitIfSufficient(wallet.getId(), command.getAmount())) {
             throw new InsufficientBalanceException();
         }
+
+        bankGatewayPort.payout(command.getLinkedBankAccountId(), command.getAmount(), key);
 
         Transaction tx = Transaction.builder()
                 .referenceCode(key)

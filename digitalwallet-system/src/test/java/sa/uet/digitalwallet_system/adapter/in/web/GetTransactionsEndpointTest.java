@@ -49,6 +49,7 @@ class GetTransactionsEndpointTest {
     @MockitoBean LoadWalletPort loadWalletPort;
     @MockitoBean SaveWalletPort saveWalletPort;
     @MockitoBean LoadLinkedBankPort loadLinkedBankPort;
+    @MockitoBean BankGatewayPort bankGatewayPort;
     @MockitoBean TransactionRepository repository;
     @MockitoBean TransactionEntityMapper mapper;
     MockMvc mvc;

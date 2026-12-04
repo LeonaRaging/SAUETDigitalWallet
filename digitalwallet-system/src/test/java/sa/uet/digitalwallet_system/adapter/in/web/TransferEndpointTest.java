@@ -48,6 +48,7 @@ class TransferEndpointTest {
     @MockitoBean LoadLinkedBankPort loadLinkedBankPort;
     @MockitoBean SaveTransactionPort saveTransactionPort;
     @MockitoBean LoadTransactionPort loadTransactionPort;
+    @MockitoBean BankGatewayPort bankGatewayPort;
     MockMvc mvc;
 
     @BeforeEach void setUp() { mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build(); }

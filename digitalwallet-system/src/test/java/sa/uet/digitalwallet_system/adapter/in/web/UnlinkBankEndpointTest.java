@@ -22,6 +22,7 @@ import sa.uet.digitalwallet_system.adapter.out.persistence.mapper.LinkedBankAcco
 import sa.uet.digitalwallet_system.adapter.out.persistence.repository.LinkedBankAccountRepository;
 import sa.uet.digitalwallet_system.adapter.out.security.JwtTokenGenerator;
 import sa.uet.digitalwallet_system.application.port.in.GetWalletUseCase;
+import sa.uet.digitalwallet_system.application.port.out.BankGatewayPort;
 import sa.uet.digitalwallet_system.application.port.out.LinkedBankQueryPort;
 import sa.uet.digitalwallet_system.adapter.out.cache.ReadCacheEvictor;
 import sa.uet.digitalwallet_system.application.service.LinkedBankService;
@@ -65,6 +66,7 @@ class UnlinkBankEndpointTest {
     @MockitoBean private LinkedBankAccountMapper mapper;
     @MockitoBean private ReadCacheEvictor evictor;
     @MockitoBean private LinkedBankQueryPort linkedBankQueryPort;
+    @MockitoBean private BankGatewayPort bankGatewayPort;
 
     private MockMvc mockMvc;
 

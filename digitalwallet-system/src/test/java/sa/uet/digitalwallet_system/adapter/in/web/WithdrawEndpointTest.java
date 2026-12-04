@@ -18,6 +18,7 @@ import sa.uet.digitalwallet_system.adapter.out.security.JwtTokenGenerator;
 import sa.uet.digitalwallet_system.application.port.in.GetWalletUseCase;
 import sa.uet.digitalwallet_system.application.port.out.*;
 import sa.uet.digitalwallet_system.application.service.TransactionService;
+import sa.uet.digitalwallet_system.domain.exception.BankUnavailableException;
 import sa.uet.digitalwallet_system.domain.model.*;
 
 import java.util.Optional;
@@ -46,6 +47,7 @@ class WithdrawEndpointTest {
     @MockitoBean LoadLinkedBankPort loadLinkedBankPort;
     @MockitoBean SaveTransactionPort saveTransactionPort;
     @MockitoBean LoadTransactionPort loadTransactionPort;
+    @MockitoBean BankGatewayPort bankGatewayPort;
     MockMvc mvc;
 
     @BeforeEach void setUp() { mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build(); }
@@ -125,6 +127,14 @@ class WithdrawEndpointTest {
         int actual = request(BODY, token()).andReturn().getResponse().getStatus();
         assertEquals(400, actual);
         verifyNoInteractions(saveWalletPort, saveTransactionPort);
+    }
+
+    @Test void withdrawWhenBankDownSavesNothing() throws Exception {
+        doThrow(new BankUnavailableException("down")).when(bankGatewayPort).payout(any(), anyLong(), any());
+        stub(1000, "ACTIVE", "ACTIVE");
+        request(BODY, token()).andExpect(status().isServiceUnavailable());
+        verify(saveWalletPort, times(1)).debitIfSufficient(anyLong(), anyLong());
+        verify(saveTransactionPort, never()).save(any());
     }
 
     private org.springframework.test.web.servlet.ResultActions request(String body, String jwt) throws Exception {

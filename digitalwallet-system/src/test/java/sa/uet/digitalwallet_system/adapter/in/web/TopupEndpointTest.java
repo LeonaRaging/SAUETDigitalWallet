@@ -18,6 +18,7 @@ import sa.uet.digitalwallet_system.adapter.out.security.JwtTokenGenerator;
 import sa.uet.digitalwallet_system.application.port.in.GetWalletUseCase;
 import sa.uet.digitalwallet_system.application.port.out.*;
 import sa.uet.digitalwallet_system.application.service.TransactionService;
+import sa.uet.digitalwallet_system.domain.exception.BankUnavailableException;
 import sa.uet.digitalwallet_system.domain.exception.WalletNotFoundException;
 import sa.uet.digitalwallet_system.domain.model.*;
 
@@ -47,6 +48,7 @@ class TopupEndpointTest {
     @MockitoBean LoadLinkedBankPort loadLinkedBankPort;
     @MockitoBean SaveTransactionPort saveTransactionPort;
     @MockitoBean LoadTransactionPort loadTransactionPort;
+    @MockitoBean BankGatewayPort bankGatewayPort;
     MockMvc mvc;
 
     @BeforeEach void setUp() {
@@ -140,6 +142,14 @@ class TopupEndpointTest {
         int actual = request(BODY, token()).andReturn().getResponse().getStatus();
         assertEquals(400, actual);
         verifyNoInteractions(saveWalletPort, saveTransactionPort);
+    }
+
+    @Test void topupWhenBankDownDoesNotCredit() throws Exception {
+        doThrow(new BankUnavailableException("down")).when(bankGatewayPort).charge(any(), anyLong(), any());
+        stub("ACTIVE", "ACTIVE");
+        request(BODY, token()).andExpect(status().isServiceUnavailable());
+        verify(saveWalletPort, never()).credit(any(), anyLong());
+        verify(saveTransactionPort, never()).save(any());
     }
 
     private org.springframework.test.web.servlet.ResultActions request(String body, String jwt) throws Exception {
