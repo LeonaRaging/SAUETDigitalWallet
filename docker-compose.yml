@@ -38,12 +38,15 @@ services:
       SPRING_DATA_REDIS_HOST: redis
       APP_JWT_SECRET: ${APP_JWT_SECRET}
       APP_JWT_EXPIRATION_MS: ${APP_JWT_EXPIRATION_MS}
+      APP_BANK_BASE_URL: http://bank:9090
     ports:
       - "8080:8080"
     depends_on:
       mysql:
         condition: service_healthy
       redis:
+        condition: service_started
+      bank:
         condition: service_started
   redis:
     image: redis:7-alpine
@@ -52,6 +55,14 @@ services:
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     ports:
       - "6379:6379"
+  bank:
+    image: python:3.12-alpine
+    container_name: dw-bank
+    command: ["python", "/mock_bank.py"]
+    volumes:
+      - ./digitalwallet-stress-test/v2/mock_bank.py:/mock_bank.py:ro
+    ports:
+      - "9090:9090"
 
 volumes:
   mysql-data:
