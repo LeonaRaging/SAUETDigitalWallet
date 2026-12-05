@@ -20,10 +20,12 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import sa.uet.digitalwallet_system.adapter.in.security.JwtAuthenticationFilter;
 import sa.uet.digitalwallet_system.adapter.in.security.SecurityConfig;
+import sa.uet.digitalwallet_system.adapter.in.web.ratelimit.UserRateLimiter;
 import sa.uet.digitalwallet_system.adapter.in.web.controller.LinkedBankController;
 import sa.uet.digitalwallet_system.adapter.in.web.handler.GlobalExceptionHandler;
 import sa.uet.digitalwallet_system.adapter.out.security.JwtTokenGenerator;
 import sa.uet.digitalwallet_system.application.port.in.GetWalletUseCase;
+import sa.uet.digitalwallet_system.application.port.out.BankGatewayPort;
 import sa.uet.digitalwallet_system.application.port.out.LinkedBankQueryPort;
 import sa.uet.digitalwallet_system.application.port.out.LoadLinkedBankPort;
 import sa.uet.digitalwallet_system.application.port.out.SaveLinkedBankPort;
@@ -55,9 +57,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(controllers = LinkedBankController.class, properties = {
         "app.jwt.secret=link-bank-endpoint-test-only-signing-key-2026",
-        "app.jwt.expiration-ms=86400000"
+        "app.jwt.expiration-ms=86400000",
+        "app.ratelimit.enabled=false"   // many requests from one user per second here
 })
-@Import({SecurityConfig.class, JwtAuthenticationFilter.class, JwtTokenGenerator.class,
+@Import({SecurityConfig.class, JwtAuthenticationFilter.class, UserRateLimiter.class, JwtTokenGenerator.class,
         LinkedBankService.class, GlobalExceptionHandler.class})
 class LinkBankEndpointTest {
 
@@ -85,6 +88,9 @@ class LinkBankEndpointTest {
 
     @MockitoBean
     private LinkedBankQueryPort linkedBankQueryPort;
+
+    @MockitoBean
+    private BankGatewayPort bankGatewayPort;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private String validToken;
