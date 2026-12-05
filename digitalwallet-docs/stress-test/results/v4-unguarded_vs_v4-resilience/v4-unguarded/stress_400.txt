@@ -1,0 +1,25 @@
+time="2026-12-05T05:11:10Z" level=warning msg="Insufficient VUs, reached 1200 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=load
+time="2026-12-05T05:11:19Z" level=warning msg="Request Failed" error="Post \"http://localhost:8080/api/v1/transactions/transfer\": request timeout"
+
+     data_received..................: 30 MB 164 kB/s
+     data_sent......................: 13 MB 72 kB/s
+     dropped_iterations.............: 17985 96.978078/s
+     http_req_blocked...............: avg=38.13µs  med=7.24µs   p(95)=32.36µs p(99)=486.28µs max=26.46ms
+     http_req_connecting............: avg=14.67µs  med=0s       p(95)=0s      p(99)=247.79µs max=15.93ms
+     http_req_duration..............: avg=4.49s    med=4.6s     p(95)=6.56s   p(99)=7.42s    max=10s    
+       { expected_response:true }...: avg=4.49s    med=4.6s     p(95)=6.56s   p(99)=7.42s    max=9.45s  
+     ✗ { scenario:load }............: avg=4.68s    med=4.65s    p(95)=6.58s   p(99)=7.5s     max=10s    
+     http_req_failed................: 0.00% 3 out of 31516
+     ✓ { scenario:load }............: 0.00% 1 out of 30016
+     http_req_receiving.............: avg=875.67µs med=241.69µs p(95)=3.84ms  p(99)=6.35ms   max=56.02ms
+     http_req_sending...............: avg=46.19µs  med=33.6µs   p(95)=70.22µs p(99)=186.98µs max=14.25ms
+     http_req_tls_handshaking.......: avg=0s       med=0s       p(95)=0s      p(99)=0s       max=0s     
+     http_req_waiting...............: avg=4.49s    med=4.6s     p(95)=6.56s   p(99)=7.42s    max=10s    
+     http_reqs......................: 31516 169.939456/s
+     iteration_duration.............: avg=4.68s    med=4.65s    p(95)=6.58s   p(99)=7.5s     max=10s    
+     iterations.....................: 30016 161.851209/s
+     rejected_400...................: 50    0.269608/s
+     vus............................: 162   min=0          max=1200
+     vus_max........................: 1200  min=50         max=1200
+
+time="2026-12-05T05:13:04Z" level=error msg="thresholds on metrics 'http_req_duration{scenario:load}' have been crossed"

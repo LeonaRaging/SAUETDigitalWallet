@@ -1,0 +1,22 @@
+
+   ✓ both_succeeded.................: 0      0/s
+     data_received..................: 411 kB 62 kB/s
+     data_sent......................: 425 kB 64 kB/s
+     http_req_blocked...............: avg=14.07µs min=2.74µs   med=5.53µs  max=557.42µs p(90)=8.41µs   p(95)=14.71µs 
+     http_req_connecting............: avg=4.28µs  min=0s       med=0s      max=241.76µs p(90)=0s       p(95)=0s      
+     http_req_duration..............: avg=7.44ms  min=884.6µs  med=2.02ms  max=1.33s    p(90)=6.91ms   p(95)=23.57ms 
+       { expected_response:true }...: avg=57.92ms min=5.46ms   med=22.67ms max=1.33s    p(90)=79.68ms  p(95)=184.69ms
+     http_req_failed................: 92.28% 945 out of 1024
+     http_req_receiving.............: avg=153µs   min=32.53µs  med=89.11µs max=3.2ms    p(90)=203.88µs p(95)=616.09µs
+     http_req_sending...............: avg=29.68µs min=8.46µs   med=25.08µs max=596.51µs p(90)=41.72µs  p(95)=55µs    
+     http_req_tls_handshaking.......: avg=0s      min=0s       med=0s      max=0s       p(90)=0s       p(95)=0s      
+     http_req_waiting...............: avg=7.25ms  min=785.75µs med=1.9ms   max=1.33s    p(90)=6.63ms   p(95)=22.88ms 
+     http_reqs......................: 1024   153.779654/s
+     iteration_duration.............: avg=21.75ms min=4.78ms   med=10.02ms max=423.89ms p(90)=21.66ms  p(95)=135.66ms
+     iterations.....................: 200    30.035089/s
+     loser_got_400..................: 14     2.102456/s
+     vus............................: 1      min=0           max=1
+     vus_max........................: 1      min=1           max=1
+   ✗ wrong_balance..................: 187    28.082808/s
+
+time="2026-12-05T05:18:18Z" level=error msg="thresholds on metrics 'wrong_balance' have been crossed"
