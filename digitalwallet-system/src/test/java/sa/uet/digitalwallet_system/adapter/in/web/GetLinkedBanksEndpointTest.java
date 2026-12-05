@@ -15,6 +15,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import sa.uet.digitalwallet_system.adapter.in.security.JwtAuthenticationFilter;
 import sa.uet.digitalwallet_system.adapter.in.security.SecurityConfig;
+import sa.uet.digitalwallet_system.adapter.in.web.ratelimit.UserRateLimiter;
 import sa.uet.digitalwallet_system.adapter.in.web.controller.LinkedBankController;
 import sa.uet.digitalwallet_system.adapter.in.web.handler.GlobalExceptionHandler;
 import sa.uet.digitalwallet_system.adapter.out.persistence.LinkedBankPersistenceAdapter;
@@ -48,9 +49,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** HTTP, JWT, service and persistence-adapter coverage without a live database. */
 @WebMvcTest(controllers = LinkedBankController.class, properties = {
         "app.jwt.secret=get-linked-banks-endpoint-test-signing-key-2026",
-        "app.jwt.expiration-ms=86400000"
+        "app.jwt.expiration-ms=86400000",
+        "app.ratelimit.enabled=false"   // many requests from one user per second here
 })
-@Import({SecurityConfig.class, JwtAuthenticationFilter.class, JwtTokenGenerator.class,
+@Import({SecurityConfig.class, JwtAuthenticationFilter.class, UserRateLimiter.class, JwtTokenGenerator.class,
         LinkedBankService.class, LinkedBankPersistenceAdapter.class, GlobalExceptionHandler.class})
 class GetLinkedBanksEndpointTest {
 
