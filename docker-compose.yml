@@ -36,6 +36,7 @@ services:
       SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${SPRING_DATASOURCE_PASSWORD}
       SPRING_DATA_REDIS_HOST: redis
+      SPRING_RABBITMQ_HOST: rabbitmq
       APP_JWT_SECRET: ${APP_JWT_SECRET}
       APP_JWT_EXPIRATION_MS: ${APP_JWT_EXPIRATION_MS}
       APP_BANK_BASE_URL: http://bank:9090
@@ -48,6 +49,8 @@ services:
         condition: service_started
       bank:
         condition: service_started
+      rabbitmq:
+        condition: service_started
   redis:
     image: redis:7-alpine
     container_name: dw-redis
@@ -55,6 +58,12 @@ services:
     command: ["redis-server", "--save", "", "--appendonly", "no"]
     ports:
       - "6379:6379"
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: dw-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
   bank:
     image: python:3.12-alpine
     container_name: dw-bank
