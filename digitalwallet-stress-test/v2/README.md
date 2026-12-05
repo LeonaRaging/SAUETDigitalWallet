@@ -25,16 +25,21 @@ Status codes: 200 = success. 400 counts as a correct answer **only** on transfer
 insufficient balance); a 400 anywhere else fails the test. 409 / 5xx / timeouts = failure. 409s and
 400s are also counted separately (`conflicts_409`, `rejected_400`).
 
-**Not covered yet:** a failing bank (circuit breaker), `429` from rate limiting and `202` from async
-transfers. Add these when those Phase 2 changes exist, or those versions will look like failures.
+**I4 options for `load.js`:** `FAULT=1` (run with `DURATION=7m`) breaks the mock bank from minute 2 to
+minute 5 (50 % errors, 2 s slow) and tags every request with `phase` = `before` / `fault` / `after`;
+503 then counts as a correct answer on top-up and withdraw (`bank_503` counts them). `ABUSER_RATE=150`
+adds one user sending 150 req/s; the normal users' numbers stay under `{scenario:load}`, the abuser's
+under `{scenario:abuser}`, and its 429s are counted in `rate_limited_429`. `mock_bank.py` is the bank
+(`python3 mock_bank.py`, port 9090). Not covered yet: `202` from async transfers.
 
 **Stress** = `load.js` at increasing `RATE` (the notebook runs 100 → 800). The highest rate that still
 passes is the most load the version can sustain.
 
-**On Kaggle:** set `BRANCHES` (e.g. `['v1-baseline', 'v2-consistency']`) and `TESTS`, Internet on,
+**On Kaggle:** set `VERSIONS` (name → branch + app settings, so one branch can run with a feature off
+and on) and `TESTS`, Internet on,
 Save & Run All. Every test runs once per version, back to back with alternating order, so all versions
 get the same machine — Kaggle machines differ by up to ~50 % between sessions, so only compare
 versions from the **same** session. The test files always come from `TESTS_FROM` (default `main`).
 The app + MySQL are pinned to CPUs 0,2 and k6 to CPUs 1,3 (one physical core each).
-Each version's results land in `<OUT>/<branch>/`, plus `machine.txt` (CPU info and commits) and
+Each version's results land in `<OUT>/<version>/`, plus `machine.txt` (CPU info and commits) and
 `<test>_money.json` (money check) for each load test.
