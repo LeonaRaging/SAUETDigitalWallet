@@ -5,6 +5,7 @@
 // The loser's status shows HOW it was stopped: 400 = "insufficient balance" (clean),
 // 409 = lock conflict (money is safe, but the user just sees an error).
 import http from 'k6/http';
+import { sleep } from 'k6';
 import { Counter } from 'k6/metrics';
 
 const API = `${__ENV.BASE_URL || 'http://localhost:8080'}/api/v1`;
@@ -55,4 +56,7 @@ export default function ({ sender, receiver }) {
   if (ok === 2) bothSucceeded.add(1);
   if (before - balance(sender) !== ok * AMOUNT) wrongBalance.add(1);
   res.forEach((r) => { if (r.status === 400) loser400.add(1); if (r.status === 409) loser409.add(1); });
+  // A round is ~5 requests from one user. Without a pause the test sends ~150 req/s from that user,
+  // which I4's limit of 20 req/s per user rejects (429), and the balance reads then look wrong.
+  sleep(0.5);
 }
