@@ -22,6 +22,7 @@ import sa.uet.digitalwallet_system.adapter.out.persistence.mapper.TransactionEnt
 import sa.uet.digitalwallet_system.adapter.out.persistence.repository.TransactionRepository;
 import sa.uet.digitalwallet_system.adapter.out.security.JwtTokenGenerator;
 import sa.uet.digitalwallet_system.application.port.in.GetWalletUseCase;
+import sa.uet.digitalwallet_system.application.port.in.SubmitTransferUseCase;
 import sa.uet.digitalwallet_system.application.port.out.*;
 import sa.uet.digitalwallet_system.application.service.TransactionService;
 import sa.uet.digitalwallet_system.domain.exception.WalletNotFoundException;
@@ -39,7 +40,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = TransactionController.class, properties = {
         "app.jwt.secret=get-transactions-test-signing-key-2026", "app.jwt.expiration-ms=86400000",
-        "app.ratelimit.enabled=false"   // many requests from one user per second here
+        "app.ratelimit.enabled=false",   // many requests from one user per second here
+        "app.transfer.async=false"       // synchronous transfer, as in v4 (200, debited right away)
 })
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, UserRateLimiter.class, JwtTokenGenerator.class,
         TransactionService.class, TransactionPersistenceAdapter.class, GlobalExceptionHandler.class})
@@ -52,6 +54,7 @@ class GetTransactionsEndpointTest {
     @MockitoBean SaveWalletPort saveWalletPort;
     @MockitoBean LoadLinkedBankPort loadLinkedBankPort;
     @MockitoBean BankGatewayPort bankGatewayPort;
+    @MockitoBean SubmitTransferUseCase submitTransferUseCase;
     @MockitoBean TransactionRepository repository;
     @MockitoBean TransactionEntityMapper mapper;
     MockMvc mvc;
