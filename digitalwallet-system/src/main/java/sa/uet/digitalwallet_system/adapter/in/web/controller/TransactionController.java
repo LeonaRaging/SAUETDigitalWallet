@@ -20,6 +20,8 @@ import sa.uet.digitalwallet_system.adapter.in.web.dto.response.TransactionRespon
 import sa.uet.digitalwallet_system.application.port.in.*;
 import sa.uet.digitalwallet_system.domain.model.Transaction;
 import sa.uet.digitalwallet_system.domain.model.Wallet;
+import sa.uet.digitalwallet_system.adapter.in.web.dto.response.TransferStatusResponse;
+import sa.uet.digitalwallet_system.domain.model.TransferStatus;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -36,6 +38,7 @@ public class TransactionController {
     private final WithdrawUseCase withdrawUseCase;
     private final TransferUseCase transferUseCase;
     private final GetTransactionsUseCase getTransactionsUseCase;
+    private final GetTransferStatusUseCase getTransferStatusUseCase;
 
     @PostMapping("/topup")
     @Operation(summary = "Topup wallet", description = "Transfers money from linked bank account to wallet")
@@ -149,6 +152,23 @@ public class TransactionController {
                 .map(TransactionResponse::fromDomain)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(ApiResponse.success(history));
+    }
+        
+    @GetMapping("/{referenceCode}/status")
+    @Operation(summary = "Get transfer status", description = "Retrieves the processing status of a queued transfer")
+    @ApiResponses({
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Transfer status retrieved"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Not authenticated",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404", description = "Wallet or transfer not found",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public ResponseEntity<ApiResponse<TransferStatusResponse>> transferStatus(
+            @AuthenticationPrincipal Long userId,
+            @PathVariable String referenceCode) {
+        Wallet wallet = getWalletUseCase.getWallet(userId);
+        TransferStatus status = getTransferStatusUseCase.getStatus(referenceCode, wallet.getId());
+        return ResponseEntity.ok(ApiResponse.success(TransferStatusResponse.fromDomain(status)));
     }
 }
 

@@ -21,6 +21,7 @@ import sa.uet.digitalwallet_system.adapter.out.persistence.entity.TransactionJpa
 import sa.uet.digitalwallet_system.adapter.out.persistence.mapper.TransactionEntityMapper;
 import sa.uet.digitalwallet_system.adapter.out.persistence.repository.TransactionRepository;
 import sa.uet.digitalwallet_system.adapter.out.security.JwtTokenGenerator;
+import sa.uet.digitalwallet_system.application.port.in.GetTransferStatusUseCase;
 import sa.uet.digitalwallet_system.application.port.in.GetWalletUseCase;
 import sa.uet.digitalwallet_system.application.port.out.*;
 import sa.uet.digitalwallet_system.application.service.TransactionService;
@@ -54,6 +55,7 @@ class GetTransactionsEndpointTest {
     @MockitoBean BankGatewayPort bankGatewayPort;
     @MockitoBean TransactionRepository repository;
     @MockitoBean TransactionEntityMapper mapper;
+    @MockitoBean GetTransferStatusUseCase getTransferStatusUseCase;
     MockMvc mvc;
 
     @BeforeEach void setUp() { mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build(); }
