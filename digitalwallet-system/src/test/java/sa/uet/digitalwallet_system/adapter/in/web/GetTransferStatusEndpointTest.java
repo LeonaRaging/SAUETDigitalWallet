@@ -48,6 +48,7 @@ class GetTransferStatusEndpointTest {
     @MockitoBean TransferUseCase transferUseCase;
     @MockitoBean GetTransactionsUseCase getTransactionsUseCase;
     @MockitoBean GetTransferStatusUseCase getTransferStatusUseCase;
+    @MockitoBean SubmitTransferUseCase submitTransferUseCase;
 
     MockMvc mvc;
 

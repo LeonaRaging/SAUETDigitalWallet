@@ -45,4 +45,12 @@ public class ApiResponse<T> {
                 .data(data)
                 .build();
     }
+
+    public static <T> ApiResponse<T> accepted(String message, T data) {
+        return ApiResponse.<T>builder()
+                .status(202)
+                .message(message)
+                .data(data)
+                .build();
+    }
 }

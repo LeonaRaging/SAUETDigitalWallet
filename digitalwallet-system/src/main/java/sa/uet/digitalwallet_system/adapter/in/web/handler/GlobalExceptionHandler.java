@@ -87,6 +87,11 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.SERVICE_UNAVAILABLE, "Bank is unavailable. Please try again later", request.getRequestURI(), null);
     }
 
+    @ExceptionHandler(QueueUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleQueueUnavailable(QueueUnavailableException ex, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.SERVICE_UNAVAILABLE, "Transfer queue is unavailable. Please try again later", request.getRequestURI(), null);
+    }
+
     private ResponseEntity<ErrorResponse> buildErrorResponse(HttpStatus status, String message, String path, Map<String, String> errors) {
         ErrorResponse body = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())
