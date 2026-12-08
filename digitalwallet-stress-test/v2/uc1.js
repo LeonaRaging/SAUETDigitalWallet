@@ -32,6 +32,21 @@ function newUser(name) {
   return { token, wallet };
 }
 
+// I5: a transfer may answer 202 (queued). Wait until its status is no longer PENDING.
+// Returns COMPLETED / REJECTED, or PENDING if it took more than 10 s. A 200 is COMPLETED, a 400 is REJECTED.
+function finalState(res, token) {
+  if (res.status === 200) return 'COMPLETED';
+  if (res.status === 400) return 'REJECTED';
+  if (res.status !== 202) return `HTTP_${res.status}`;
+  const ref = res.json('data.referenceCode');
+  for (let i = 0; i < 50; i++) {
+    const state = http.get(`${API}/transactions/${ref}/status`, json(token)).json('data.state');
+    if (state && state !== 'PENDING') return state;
+    sleep(0.2);   // 5 polls/s: well under the 20 req/s per-user limit
+  }
+  return 'PENDING';
+}
+
 const balance = (u) => http.get(`${API}/wallets/me`, json(u.token)).json('data.balance');
 
 export function setup() {
@@ -46,9 +61,12 @@ export default function ({ sender, receiver }) {
   // The 1 s pauses keep the 20 copies in their own second: with I4's limit of 20 req/s per user,
   // the balance reads would otherwise push one copy (or a read) over the limit.
   sleep(1);
-  http.batch(Array.from({ length: COPIES }, () =>
+  const res = http.batch(Array.from({ length: COPIES }, () =>
     ['POST', `${API}/transactions/transfer`, body, json(sender.token, { 'Idempotency-Key': key })]));
   sleep(1);
+  // I5: the copies were only queued; wait for the one real transfer to finish before reading the balance
+  const queued = res.find((r) => r.status === 202);
+  if (queued) finalState(queued, sender.token);
   const debits = (before - balance(sender)) / AMOUNT;
   if (debits === 1) correctRounds.add(1);
   if (debits > 1) extraDebits.add(debits - 1);

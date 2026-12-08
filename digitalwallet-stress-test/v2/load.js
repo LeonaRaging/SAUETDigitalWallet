@@ -8,6 +8,10 @@
 //   HISTORY=200  give every user 200 past transactions before the test (long histories; shows I3)
 //   FAULT=1      the bank breaks from minute 2 to minute 5 (50 % errors, 2 s slow); run with DURATION=7m (shows I4)
 //   ABUSER_RATE=150  one extra user sends 150 req/s on top of RATE (shows I4 rate limiting)
+//   SPIKE=1      RATE (default 50) for 2 min, SPIKE_RATE (default 300) for 1 min, RATE again for 3 min;
+//                DURATION is ignored (shows I5 queue-based load leveling)
+//
+// Transfers may answer 202 (I5, queued): that counts as a correct answer and is counted in accepted_202.
 import http from 'k6/http';
 import exec from 'k6/execution';
 import { Counter } from 'k6/metrics';
@@ -22,12 +26,21 @@ const ABUSER_RATE = Number(__ENV.ABUSER_RATE || 0);
 const BANK = __ENV.BANK_URL || 'http://localhost:9090';
 const DURATION = __ENV.DURATION || '10m';
 const FAULT_FROM = 120, FAULT_TO = 300;   // seconds after the load starts
+const SPIKE = __ENV.SPIKE === '1';
+const SPIKE_RATE = Number(__ENV.SPIKE_RATE || 300);
+const SPIKE_FROM = 120, SPIKE_TO = 180;   // seconds after the load starts
+// Phase boundaries for the per-phase numbers (FAULT or SPIKE)
+const PHASE_FROM = FAULT ? FAULT_FROM : SPIKE_FROM;
+const PHASE_TO = FAULT ? FAULT_TO : SPIKE_TO;
+const PHASES = ['before', FAULT ? 'fault' : 'spike', 'after'];
 
 // What counts as a correct answer, per request type. Anything else = failure.
 // 400 is accepted ONLY where it can be a real business answer ("insufficient balance");
 // a 400 on a read or a top-up means the request was broken, so it fails the test.
 const OK_ONLY = http.expectedStatuses(200);
 const OK_OR_REJECTED = http.expectedStatuses(200, 400);
+// Transfer: 200 = done (synchronous), 202 = accepted into the queue (I5), 400 = refused (insufficient balance)
+const TRANSFER_OK = http.expectedStatuses(200, 202, 400);
 // With FAULT=1 the bank is broken on purpose: 503 "bank unavailable" is then a correct answer
 // for top-up and withdraw (the app refused cleanly). Timeouts and other errors still fail.
 const OK_OR_BANK_DOWN = http.expectedStatuses(200, 503);
@@ -37,14 +50,27 @@ const conflicts = new Counter('conflicts_409');
 const rejected = new Counter('rejected_400');
 const bankDown = new Counter('bank_503');
 const limited = new Counter('rate_limited_429');
+const accepted = new Counter('accepted_202');
 
 const OPS = ['balance', 'history', 'banks', 'transfer', 'topup', 'withdraw'];
-const PHASES = ['before', 'fault', 'after'];
+const BASE = SPIKE ? Number(__ENV.RATE || 50) : RATE;
 const scenarios = {
-  load: {
-    executor: 'constant-arrival-rate', rate: RATE, timeUnit: '1s',
-    duration: DURATION, preAllocatedVUs: 50, maxVUs: Math.max(200, RATE * 3),
-  },
+  load: SPIKE
+    ? {
+      executor: 'ramping-arrival-rate', startRate: BASE, timeUnit: '1s',
+      preAllocatedVUs: 100, maxVUs: Math.max(300, SPIKE_RATE * 5),
+      stages: [
+        { duration: `${SPIKE_FROM}s`, target: BASE },
+        { duration: '5s', target: SPIKE_RATE },                          // jump up
+        { duration: `${SPIKE_TO - SPIKE_FROM - 10}s`, target: SPIKE_RATE },
+        { duration: '5s', target: BASE },                                // back down
+        { duration: '180s', target: BASE },
+      ],
+    }
+    : {
+      executor: 'constant-arrival-rate', rate: RATE, timeUnit: '1s',
+      duration: DURATION, preAllocatedVUs: 50, maxVUs: Math.max(200, RATE * 3),
+    },
 };
 // k6 only writes per-tag numbers to the summary file for tags named in a threshold,
 // so these "always true" thresholds are there just to get those numbers saved.
@@ -59,6 +85,8 @@ const record = (tags) => {
 if (FAULT) {
   scenarios.bank_down = { executor: 'shared-iterations', vus: 1, iterations: 1, startTime: `${FAULT_FROM}s`, exec: 'breakBank' };
   scenarios.bank_up = { executor: 'shared-iterations', vus: 1, iterations: 1, startTime: `${FAULT_TO}s`, exec: 'fixBank' };
+}
+if (FAULT || SPIKE) {
   for (const phase of PHASES) {
     record(`scenario:load,phase:${phase}`);
     for (const op of OPS) record(`scenario:load,phase:${phase},name:${op}`);
@@ -125,9 +153,9 @@ export default function (users) {
   // With HOT=1, users[0] is the hot wallet; with ABUSER_RATE, users[0] is the abuser. Either way it never sends here.
   const u = HOT || ABUSER_RATE ? users[1 + Math.floor(Math.random() * (users.length - 1))] : pick(users);
   const tags = { name: op };
-  if (FAULT) {
+  if (FAULT || SPIKE) {
     const t = (Date.now() - exec.scenario.startTime) / 1000;
-    tags.phase = t < FAULT_FROM ? 'before' : t < FAULT_TO ? 'fault' : 'after';
+    tags.phase = t < PHASE_FROM ? PHASES[0] : t < PHASE_TO ? PHASES[1] : PHASES[2];
   }
   const p = (expected) => ({ ...json(u.token), tags, responseCallback: expected });
   let res;
@@ -136,13 +164,14 @@ export default function (users) {
   if (op === 'banks') res = http.get(`${API}/linked-banks`, p(OK_ONLY));
   if (op === 'transfer') {
     const to = HOT ? users[0] : pick(users.filter((x) => x !== u));
-    res = http.post(`${API}/transactions/transfer`, JSON.stringify({ targetWalletNumber: to.wallet, amount: amount() }), p(OK_OR_REJECTED));
+    res = http.post(`${API}/transactions/transfer`, JSON.stringify({ targetWalletNumber: to.wallet, amount: amount() }), p(TRANSFER_OK));
   }
   if (op === 'topup') res = http.post(`${API}/transactions/topup`, JSON.stringify({ linkedBankAccountId: u.bank, amount: amount() }), p(FAULT ? OK_OR_BANK_DOWN : OK_ONLY));
   if (op === 'withdraw') res = http.post(`${API}/transactions/withdraw`, JSON.stringify({ linkedBankAccountId: u.bank, amount: amount() }), p(FAULT ? OK_REJECTED_OR_BANK_DOWN : OK_OR_REJECTED));
   if (res.status === 409) conflicts.add(1);
   if (res.status === 400) rejected.add(1);
   if (res.status === 503) bankDown.add(1);
+  if (res.status === 202) accepted.add(1);
 }
 
 // FAULT=1: switch the mock bank to broken, then back to healthy.

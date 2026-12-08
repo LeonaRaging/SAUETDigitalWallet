@@ -30,7 +30,14 @@ minute 5 (50 % errors, 2 s slow) and tags every request with `phase` = `before` 
 503 then counts as a correct answer on top-up and withdraw (`bank_503` counts them). `ABUSER_RATE=150`
 adds one user sending 150 req/s; the normal users' numbers stay under `{scenario:load}`, the abuser's
 under `{scenario:abuser}`, and its 429s are counted in `rate_limited_429`. `mock_bank.py` is the bank
-(`python3 mock_bank.py`, port 9090). Not covered yet: `202` from async transfers.
+(`python3 mock_bank.py`, port 9090).
+
+**I5 options:** `SPIKE=1` runs 50 req/s for 2 min, `SPIKE_RATE` (default 300) req/s for 1 min, then 50 req/s
+for 3 min, with `phase` = `before` / `spike` / `after`. A transfer answering `202` (queued) counts as correct
+(`accepted_202`); `uc1.js` and `uc2.js` then poll `GET /transactions/{ref}/status` until the transfer is
+COMPLETED or REJECTED before checking balances. The notebook waits for the RabbitMQ queues to empty after
+every test and saves `<test>_queue.json`: how long each transfer waited in the queue and how long the queue
+took to drain.
 
 **Stress** = `load.js` at increasing `RATE` (the notebook runs 100 → 800). The highest rate that still
 passes is the most load the version can sustain.
