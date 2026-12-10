@@ -1,0 +1,66 @@
+time="2026-12-09T19:32:29Z" level=warning msg="Insufficient VUs, reached 2500 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=load
+
+     data_received....................................: 38 MB 93 kB/s
+     data_sent........................................: 17 MB 40 kB/s
+     dropped_iterations...............................: 5375  13.098587/s
+     http_req_blocked.................................: avg=38.72µs  med=7.88µs   p(95)=244.12µs p(99)=630.94µs max=12.6ms  
+     http_req_connecting..............................: avg=20.55µs  med=0s       p(95)=162.81µs p(99)=417.29µs max=12.06ms 
+     http_req_duration................................: avg=2.7s     med=1.46s    p(95)=6.81s    p(99)=7.26s    max=8.47s   
+       { expected_response:true }.....................: avg=2.7s     med=1.46s    p(95)=6.81s    p(99)=7.26s    max=8.47s   
+     ✓ { scenario:load,phase:after,name:balance }.....: avg=53.91ms  med=2.53ms   p(95)=3.11ms   p(99)=2.66s    max=4.14s   
+     ✓ { scenario:load,phase:after,name:banks }.......: avg=59.53ms  med=3.11ms   p(95)=4.57ms   p(99)=2.71s    max=4.34s   
+     ✓ { scenario:load,phase:after,name:history }.....: avg=58.21ms  med=4.57ms   p(95)=5.56ms   p(99)=2.33s    max=3.85s   
+     ✓ { scenario:load,phase:after,name:topup }.......: avg=93.95ms  med=20.14ms  p(95)=30.24ms  p(99)=2.9s     max=4.33s   
+     ✓ { scenario:load,phase:after,name:transfer }....: avg=71.22ms  med=19.75ms  p(95)=28.85ms  p(99)=2.27s    max=4.31s   
+     ✓ { scenario:load,phase:after,name:withdraw }....: avg=91.52ms  med=21.4ms   p(95)=31.51ms  p(99)=2.96s    max=4.19s   
+     ✓ { scenario:load,phase:after }..................: avg=66.91ms  med=13.53ms  p(95)=27.14ms  p(99)=2.6s     max=4.34s   
+     ✓ { scenario:load,phase:before,name:balance }....: avg=3.48ms   med=3.17ms   p(95)=6.49ms   p(99)=9.85ms   max=41.55ms 
+     ✓ { scenario:load,phase:before,name:banks }......: avg=5.01ms   med=4.38ms   p(95)=9.68ms   p(99)=12.93ms  max=82.31ms 
+     ✓ { scenario:load,phase:before,name:history }....: avg=6.29ms   med=5.54ms   p(95)=10.36ms  p(99)=15.44ms  max=45.59ms 
+     ✓ { scenario:load,phase:before,name:topup }......: avg=24.17ms  med=23.61ms  p(95)=34.38ms  p(99)=39.77ms  max=55.98ms 
+     ✓ { scenario:load,phase:before,name:transfer }...: avg=23.94ms  med=23.18ms  p(95)=34.48ms  p(99)=49.19ms  max=140.36ms
+     ✓ { scenario:load,phase:before,name:withdraw }...: avg=24.58ms  med=24.05ms  p(95)=32.73ms  p(99)=45.65ms  max=74.09ms 
+     ✓ { scenario:load,phase:before }.................: avg=14.18ms  med=13.9ms   p(95)=31.19ms  p(99)=39.72ms  max=140.36ms
+     ✓ { scenario:load,phase:spike,name:balance }.....: avg=4.5s     med=5.48s    p(95)=6.89s    p(99)=7.29s    max=8.12s   
+     ✓ { scenario:load,phase:spike,name:banks }.......: avg=4.47s    med=5.43s    p(95)=6.92s    p(99)=7.31s    max=8.33s   
+     ✓ { scenario:load,phase:spike,name:history }.....: avg=4.66s    med=5.76s    p(95)=6.95s    p(99)=7.34s    max=8.11s   
+     ✓ { scenario:load,phase:spike,name:topup }.......: avg=4.71s    med=5.8s     p(95)=7.02s    p(99)=7.5s     max=8.24s   
+     ✓ { scenario:load,phase:spike,name:transfer }....: avg=4.73s    med=5.8s     p(95)=7s       p(99)=7.42s    max=8.47s   
+     ✓ { scenario:load,phase:spike,name:withdraw }....: avg=4.64s    med=5.78s    p(95)=7.01s    p(99)=7.44s    max=8.1s    
+     ✓ { scenario:load,phase:spike }..................: avg=4.62s    med=5.61s    p(95)=6.97s    p(99)=7.38s    max=8.47s   
+     ✗ { scenario:load }..............................: avg=2.78s    med=1.81s    p(95)=6.83s    p(99)=7.27s    max=8.47s   
+     http_req_failed..................................: 0.00% 0 out of 38874
+     ✓ { scenario:load,phase:after,name:balance }.....: 0.00% 0 out of 2737
+     ✓ { scenario:load,phase:after,name:banks }.......: 0.00% 0 out of 898
+     ✓ { scenario:load,phase:after,name:history }.....: 0.00% 0 out of 929
+     ✓ { scenario:load,phase:after,name:topup }.......: 0.00% 0 out of 968
+     ✓ { scenario:load,phase:after,name:transfer }....: 0.00% 0 out of 3018
+     ✓ { scenario:load,phase:after,name:withdraw }....: 0.00% 0 out of 450
+     ✓ { scenario:load,phase:after }..................: 0.00% 0 out of 9000
+     ✓ { scenario:load,phase:before,name:balance }....: 0.00% 0 out of 1748
+     ✓ { scenario:load,phase:before,name:banks }......: 0.00% 0 out of 612
+     ✓ { scenario:load,phase:before,name:history }....: 0.00% 0 out of 652
+     ✓ { scenario:load,phase:before,name:topup }......: 0.00% 0 out of 586
+     ✓ { scenario:load,phase:before,name:transfer }...: 0.00% 0 out of 2126
+     ✓ { scenario:load,phase:before,name:withdraw }...: 0.00% 0 out of 275
+     ✓ { scenario:load,phase:before }.................: 0.00% 0 out of 5999
+     ✓ { scenario:load,phase:spike,name:balance }.....: 0.00% 0 out of 6726
+     ✓ { scenario:load,phase:spike,name:banks }.......: 0.00% 0 out of 2251
+     ✓ { scenario:load,phase:spike,name:history }.....: 0.00% 0 out of 2294
+     ✓ { scenario:load,phase:spike,name:topup }.......: 0.00% 0 out of 2218
+     ✓ { scenario:load,phase:spike,name:transfer }....: 0.00% 0 out of 7817
+     ✓ { scenario:load,phase:spike,name:withdraw }....: 0.00% 0 out of 1069
+     ✓ { scenario:load,phase:spike }..................: 0.00% 0 out of 22375
+     ✓ { scenario:load }..............................: 0.00% 0 out of 37374
+     http_req_receiving...............................: avg=325.14µs med=132.56µs p(95)=1.33ms   p(99)=3.14ms   max=125.71ms
+     http_req_sending.................................: avg=50.85µs  med=36.57µs  p(95)=73.7µs   p(99)=189µs    max=19.75ms 
+     http_req_tls_handshaking.........................: avg=0s       med=0s       p(95)=0s       p(99)=0s       max=0s      
+     http_req_waiting.................................: avg=2.7s     med=1.46s    p(95)=6.81s    p(99)=7.26s    max=8.47s   
+     http_reqs........................................: 38874 94.733852/s
+     iteration_duration...............................: avg=2.78s    med=1.81s    p(95)=6.83s    p(99)=7.27s    max=8.47s   
+     iterations.......................................: 37374 91.078432/s
+     rejected_400.....................................: 49    0.11941/s
+     vus..............................................: 0     min=0          max=2500
+     vus_max..........................................: 2500  min=100        max=2500
+
+time="2026-12-09T19:35:53Z" level=error msg="thresholds on metrics 'http_req_duration{scenario:load}' have been crossed"

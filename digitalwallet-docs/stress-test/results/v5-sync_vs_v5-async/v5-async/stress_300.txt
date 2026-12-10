@@ -1,0 +1,25 @@
+time="2026-12-09T15:02:49Z" level=warning msg="Insufficient VUs, reached 900 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=load
+
+     accepted_202...................: 12125 70.107259/s
+     data_received..................: 30 MB 171 kB/s
+     data_sent......................: 15 MB 89 kB/s
+     dropped_iterations.............: 1085  6.273516/s
+     http_req_blocked...............: avg=25.72µs  med=8.58µs   p(95)=31.47µs p(99)=379.01µs max=13.15ms
+     http_req_connecting............: avg=8.42µs   med=0s       p(95)=0s      p(99)=225.73µs max=6.93ms 
+     http_req_duration..............: avg=1.51s    med=1.34s    p(95)=3.87s   p(99)=4.54s    max=6.82s  
+       { expected_response:true }...: avg=1.51s    med=1.34s    p(95)=3.87s   p(99)=4.54s    max=6.82s  
+     ✗ { scenario:load }............: avg=1.55s    med=1.44s    p(95)=3.88s   p(99)=4.55s    max=6.82s  
+     http_req_failed................: 0.00% 0 out of 36416
+     ✓ { scenario:load }............: 0.00% 0 out of 34916
+     http_req_receiving.............: avg=847.88µs med=234.19µs p(95)=3.98ms  p(99)=6.52ms   max=63.35ms
+     http_req_sending...............: avg=53.08µs  med=40.52µs  p(95)=82.25µs p(99)=154.99µs max=16.98ms
+     http_req_tls_handshaking.......: avg=0s       med=0s       p(95)=0s      p(99)=0s       max=0s     
+     http_req_waiting...............: avg=1.51s    med=1.34s    p(95)=3.86s   p(99)=4.54s    max=6.82s  
+     http_reqs......................: 36416 210.558842/s
+     iteration_duration.............: avg=1.55s    med=1.45s    p(95)=3.88s   p(99)=4.56s    max=6.82s  
+     iterations.....................: 34916 201.885779/s
+     rejected_400...................: 46    0.265974/s
+     vus............................: 53    min=0          max=900
+     vus_max........................: 900   min=50         max=900
+
+time="2026-12-09T15:04:30Z" level=error msg="thresholds on metrics 'http_req_duration{scenario:load}' have been crossed"

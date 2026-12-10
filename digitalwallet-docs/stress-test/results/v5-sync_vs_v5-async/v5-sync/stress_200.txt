@@ -1,0 +1,23 @@
+
+     data_received..................: 24 MB 137 kB/s
+     data_sent......................: 11 MB 62 kB/s
+     dropped_iterations.............: 349   2.028464/s
+     http_req_blocked...............: avg=22.55µs  med=9.5µs    p(95)=32.23µs p(99)=353.86µs max=13.21ms
+     http_req_connecting............: avg=6.13µs   med=0s       p(95)=0s      p(99)=211.77µs max=7.97ms 
+     http_req_duration..............: avg=456.64ms med=59.53ms  p(95)=2.11s   p(99)=3.11s    max=5.07s  
+       { expected_response:true }...: avg=456.64ms med=59.53ms  p(95)=2.11s   p(99)=3.11s    max=5.07s  
+     ✗ { scenario:load }............: avg=447.5ms  med=55.74ms  p(95)=2.12s   p(99)=3.11s    max=5.07s  
+     http_req_failed................: 0.00% 0 out of 25152
+     ✓ { scenario:load }............: 0.00% 0 out of 23652
+     http_req_receiving.............: avg=782.34µs med=238.18µs p(95)=3.56ms  p(99)=6.95ms   max=83.53ms
+     http_req_sending...............: avg=53.73µs  med=44.79µs  p(95)=87.66µs p(99)=146.14µs max=11.13ms
+     http_req_tls_handshaking.......: avg=0s       med=0s       p(95)=0s      p(99)=0s       max=0s     
+     http_req_waiting...............: avg=455.81ms med=58.89ms  p(95)=2.11s   p(99)=3.11s    max=5.07s  
+     http_reqs......................: 25152 146.188924/s
+     iteration_duration.............: avg=448.07ms med=56.46ms  p(95)=2.12s   p(99)=3.11s    max=5.07s  
+     iterations.....................: 23652 137.470596/s
+     rejected_400...................: 40    0.232489/s
+     vus............................: 3     min=0          max=381
+     vus_max........................: 391   min=50         max=391
+
+time="2026-12-09T14:57:37Z" level=error msg="thresholds on metrics 'http_req_duration{scenario:load}' have been crossed"
