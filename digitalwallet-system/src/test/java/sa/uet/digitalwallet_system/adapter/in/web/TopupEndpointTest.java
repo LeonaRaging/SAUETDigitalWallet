@@ -16,7 +16,9 @@ import sa.uet.digitalwallet_system.adapter.in.web.ratelimit.UserRateLimiter;
 import sa.uet.digitalwallet_system.adapter.in.web.controller.TransactionController;
 import sa.uet.digitalwallet_system.adapter.in.web.handler.GlobalExceptionHandler;
 import sa.uet.digitalwallet_system.adapter.out.security.JwtTokenGenerator;
+import sa.uet.digitalwallet_system.application.port.in.GetTransferStatusUseCase;
 import sa.uet.digitalwallet_system.application.port.in.GetWalletUseCase;
+import sa.uet.digitalwallet_system.application.port.in.SubmitTransferUseCase;
 import sa.uet.digitalwallet_system.application.port.out.*;
 import sa.uet.digitalwallet_system.application.service.TransactionService;
 import sa.uet.digitalwallet_system.domain.exception.BankUnavailableException;
@@ -35,7 +37,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @WebMvcTest(controllers = TransactionController.class, properties = {
         "app.jwt.secret=topup-endpoint-test-signing-key-2026", "app.jwt.expiration-ms=86400000",
-        "app.ratelimit.enabled=false"   // many requests from one user per second here
+        "app.ratelimit.enabled=false",   // many requests from one user per second here
+        "app.transfer.async=false"       // synchronous transfer, as in v4 (200, debited right away)
 })
 @Import({SecurityConfig.class, JwtAuthenticationFilter.class, UserRateLimiter.class, JwtTokenGenerator.class,
         TransactionService.class, GlobalExceptionHandler.class})
@@ -51,6 +54,8 @@ class TopupEndpointTest {
     @MockitoBean SaveTransactionPort saveTransactionPort;
     @MockitoBean LoadTransactionPort loadTransactionPort;
     @MockitoBean BankGatewayPort bankGatewayPort;
+    @MockitoBean GetTransferStatusUseCase getTransferStatusUseCase;
+    @MockitoBean SubmitTransferUseCase submitTransferUseCase;
     MockMvc mvc;
 
     @BeforeEach void setUp() {

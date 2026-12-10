@@ -38,6 +38,11 @@ public class GlobalExceptionHandler {
         return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request.getRequestURI(), null);
     }
 
+    @ExceptionHandler(TransferNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleTransferNotFound(TransferNotFoundException ex, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request.getRequestURI(), null);
+    }
+
     @ExceptionHandler(LinkedBankNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleLinkedBankNotFound(LinkedBankNotFoundException ex, HttpServletRequest request) {
         return buildErrorResponse(HttpStatus.NOT_FOUND, ex.getMessage(), request.getRequestURI(), null);
@@ -80,6 +85,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BankUnavailableException.class)
     public ResponseEntity<ErrorResponse> handleBankUnavailable(BankUnavailableException ex, HttpServletRequest request) {
         return buildErrorResponse(HttpStatus.SERVICE_UNAVAILABLE, "Bank is unavailable. Please try again later", request.getRequestURI(), null);
+    }
+
+    @ExceptionHandler(QueueUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleQueueUnavailable(QueueUnavailableException ex, HttpServletRequest request) {
+        return buildErrorResponse(HttpStatus.SERVICE_UNAVAILABLE, "Transfer queue is unavailable. Please try again later", request.getRequestURI(), null);
     }
 
     private ResponseEntity<ErrorResponse> buildErrorResponse(HttpStatus status, String message, String path, Map<String, String> errors) {
